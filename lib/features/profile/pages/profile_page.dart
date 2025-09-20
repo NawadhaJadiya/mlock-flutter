@@ -37,8 +37,8 @@ class ProfilePage extends StatelessWidget {
           }
 
           final String initials =
-              state.user!.name.isNotEmpty
-                  ? state.user!.name[0].toUpperCase()
+              state.user!.name!.isEmpty
+                  ? state.user!.name![0].toUpperCase()
                   : '?';
 
           return SingleChildScrollView(
@@ -79,7 +79,7 @@ class ProfilePage extends StatelessWidget {
 
                       // User name
                       Text(
-                        state.user!.name,
+                        state.user!.name!,
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
@@ -100,7 +100,7 @@ class ProfilePage extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            state.user!.email,
+                            state.user!.email!,
                             style: TextStyle(
                               fontSize: 16,
                               color: theme.colorScheme.onSurface,

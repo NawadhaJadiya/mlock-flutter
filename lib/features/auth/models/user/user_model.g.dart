@@ -8,8 +8,9 @@ part of 'user_model.dart';
 
 _UserModel _$UserModelFromJson(Map<String, dynamic> json) => _UserModel(
   id: json['_id'] as String,
-  name: json['name'] as String,
-  email: json['email'] as String,
+  name: json['name'] as String?,
+  email: json['email'] as String?,
+  phoneNumber: json['phoneNumber'] as String,
   profilePicture: json['profilePicture'] as String?,
   currentLocker: json['currentLocker'] as String?,
   coordinates: json['coordinates'] as List<dynamic>?,
@@ -34,6 +35,7 @@ Map<String, dynamic> _$UserModelToJson(_UserModel instance) =>
       '_id': instance.id,
       'name': instance.name,
       'email': instance.email,
+      'phoneNumber': instance.phoneNumber,
       'profilePicture': instance.profilePicture,
       'currentLocker': instance.currentLocker,
       'coordinates': instance.coordinates,

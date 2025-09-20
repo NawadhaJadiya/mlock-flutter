@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "766964719432-8kqin4fapahofahvgjnm07b04tio34qc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.mlock_flutter",
+            "certificate_hash": "bb3b5f7e8b5794ecb454e04dfb2cd61cbda43bf8"
+          }
+        },
+        {
+          "client_id": "766964719432-d576masph9sms7r1k71h8no25btgajgq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.mlock_flutter",
+            "certificate_hash": "a4c1973b86cf62724303a81f89de47c718245234"
+          }
+        },
+        {
           "client_id": "766964719432-j6s7k4r7q1c46th2tc88k99bqulp2bd4.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

@@ -7,8 +7,9 @@ part 'user_model.g.dart';
 abstract class UserModel with _$UserModel {
   const factory UserModel({
     @JsonKey(name: '_id') required String id, // Map '_id' from JSON to 'id'
-    required String name,
-    required String email,
+    String? name,
+    String? email,
+    required String phoneNumber,
     String? profilePicture,
     String? currentLocker,
     List<dynamic>? coordinates,

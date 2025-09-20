@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-
 import 'package:bloc/bloc.dart';
 import 'package:meta/meta.dart';
 import 'package:mlock_flutter/core/utils/logger.dart';
@@ -34,11 +33,16 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
        _googleSignIn = googleSignIn,
        _firebaseNotification = firebaseNotification,
        super(AuthState.initial()) {
-    on<GoogleSignInRequestedEvent>(_googleSignInRequestedEvent);
     on<AuthCheckRequestedEvent>(_authCheckRequestedEvent);
     on<SignOutRequestedEvent>(_signOutRequestedEvent);
     on<InitialDelayCompletedEvent>(_onInitialDelayCompleted);
     on<UpdateFcmTokenEvent>(_updateFcmTokenEvent);
+    on<PhoneNumberSubmittedEvent>(_phoneNumberSubmittedEvent);
+
+    on<OtpSentEvent>((event, emit) {
+      emit(AuthState.otpSent(event.verificationId));
+    });
+    on<OtpSubmittedEvent>(_otpSubmittedEvent);
 
     // _authSubscription = _firebaseAuth.authStateChanges().listen((user) {
     //   if (user != null) {
@@ -67,37 +71,76 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     });
   }
 
-  FutureOr<void> _googleSignInRequestedEvent(
-    GoogleSignInRequestedEvent event,
+  FutureOr<void> _phoneNumberSubmittedEvent(
+    PhoneNumberSubmittedEvent event,
     Emitter<AuthState> emit,
   ) async {
-    try {
-      emit(AuthState.loading());
+    final FirebaseAuth _auth = FirebaseAuth.instance;
+    await _auth.verifyPhoneNumber(
+      phoneNumber: "+91${event.phoneNumber}",
+      verificationCompleted: (PhoneAuthCredential credential) async {
+        print("------------$event.phoneNumber");
+        await _auth.signInWithCredential(credential);
+        print("Signed in UID: ${_auth.currentUser?.uid}");
 
-      final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) {
-        emit(AuthState.initial());
-        return;
+        print("✅ Auto verification completed");
+        await _auth.signInWithCredential(credential);
+        print("Signed in UID: ${_auth.currentUser?.uid}");
+      },
+      verificationFailed: (FirebaseAuthException e) {
+        print("❌ Verification failed: phoneNumber is  ${e.message}");
+      },
+      codeSent: (String verificationId, int? resendToken) {
+        print("📩 Code sent, verificationId: $verificationId");
+        add(OtpSentEvent(verificationId));
+      },
+      codeAutoRetrievalTimeout: (String verificationId) {
+        print("⌛ Timeout for verificationId: $verificationId");
+      },
+    );
+  }
+
+  FutureOr<void> _otpSubmittedEvent(
+    OtpSubmittedEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(AuthState.loading()); // optional: show loading in UI
+
+    try {
+      // Create credential from OTP
+      final credential = PhoneAuthProvider.credential(
+        verificationId: event.verificationId,
+        smsCode: event.otpCode,
+      );
+
+      // Sign in user with the credential
+      final userCredential = await _firebaseAuth.signInWithCredential(
+        credential,
+      );
+      final user = userCredential.user;
+
+      if (user == null) {
+        throw Exception("User could not be signed in with provided OTP.");
       }
 
-      final GoogleSignInAuthentication googleAuth =
-          await googleUser.authentication;
-
       // Get FCM token
-      final fcmToken = await _firebaseNotification.getToken() ?? '';
+      final fcmToken = await _firebaseNotification.getToken();
 
-      final credentinal = GoogleAuthProvider.credential(
-        accessToken: googleAuth.accessToken,
-        idToken: googleAuth.idToken,
+      // Handle authentication (sync user with backend / DB)
+      await _handleAuthentication(
+        user,
+        emit,
+        fcmToken ?? "", // null-safety fallback
+        event.name,
+        event.email,
+        event.phoneNumber,
       );
-
-      final userCredential = await _firebaseAuth.signInWithCredential(
-        credentinal,
-      );
-      await _handleAuthentication(userCredential.user!, emit, fcmToken);
-    } catch (e) {
-      logger.e('google signin error : $e');
-      emit(AuthState.error(e.toString()));
+    } on FirebaseAuthException catch (e) {
+      emit(AuthState.error("FirebaseAuth error: ${e.message}"));
+    } catch (e, st) {
+      emit(AuthState.error("Unexpected error: $e"));
+      // optional: log stacktrace
+      print("Error in _otpSubmittedEvent: $e\n$st");
     }
   }
 
@@ -105,50 +148,114 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     User user,
     Emitter<AuthState> emit,
     String fcmToken,
+    String name,
+    String email,
+    String phoneNumber,
   ) async {
-    final idToken = await user.getIdToken();
-    final name = user.displayName;
-    final profilePicture = user.photoURL;
-
     try {
-      final authResponse = await _authRepository.signInWithGoogle(
-        idToken!,
-        name!,
-        profilePicture!,
-        fcmToken,
+      await user.updateDisplayName(name);
+
+      await user.reload();
+      final updatedUser = _firebaseAuth.currentUser!;
+
+      final userModel = UserModel(
+        id: updatedUser.uid,
+        name: updatedUser.displayName ?? name,
+        phoneNumber: updatedUser.phoneNumber ?? phoneNumber,
       );
+      emit(AuthState.authenticated(userModel, "dummy_access_token"));
 
-      final user = authResponse['user'];
-      final tokens = authResponse['tokens'];
-
-      // emit(
-      //   AuthState.authenticated(
-      //     UserModel.fromJson(user),
-      //     tokens['access_token'],
-      //   ),
-      // );
-
-      logger.d(
-        'user info: id: ${user['id']} name: ${user['name']} profilePicture ${user['profilePicture']} email: ${user['email']}',
-      );
-
-      emit(
-        AuthState.authenticated(
-          UserModel(
-            id: user['id'],
-            name: user['name'],
-            profilePicture: user['profilePicture'],
-            email: user['email'],
-            // coordinates: user['location']['coordinates'],
-          ),
-          tokens['accessToken'],
-        ),
-      );
+      logger.d("✅ User authenticated & profile updated: ${userModel.toJson()}");
     } catch (e) {
-      logger.e('Error in _handleAuthentication : $e');
+      logger.e("❌ Error in _handleAuthentication: $e");
       emit(AuthState.error(e.toString()));
     }
   }
+
+  // FutureOr<void> _googleSignInRequestedEvent(
+  //   GoogleSignInRequestedEvent event,
+  //   Emitter<AuthState> emit,
+  // ) async {
+  //   try {
+  //     emit(AuthState.loading());
+
+  //     final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
+  //     if (googleUser == null) {
+  //       emit(AuthState.initial());
+  //       return;
+  //     }
+
+  //     final GoogleSignInAuthentication googleAuth =
+  //         await googleUser.authentication;
+
+  //     // Get FCM token
+  //     final fcmToken = await _firebaseNotification.getToken() ?? '';
+
+  //     final credentinal = GoogleAuthProvider.credential(
+  //       accessToken: googleAuth.accessToken,
+  //       idToken: googleAuth.idToken,
+  //     );
+
+  //     final userCredential = await _firebaseAuth.signInWithCredential(
+  //       credentinal,
+  //     );
+  //     await _handleAuthentication(userCredential.user!, emit, fcmToken);
+  //   } catch (e) {
+  //     logger.e('google signin error : $e');
+  //     emit(AuthState.error(e.toString()));
+  //   }
+  // }
+
+  // Future<void> _handleAuthentication(
+  //   User user,
+  //   Emitter<AuthState> emit,
+  //   String fcmToken,
+  //   String name,
+  //   String email
+  // ) async {
+  //   print("---------------_handle authenticaiton hit-------------------");
+  //   final idToken = await user.getIdToken();
+  //   final phoneNumber = user.phoneNumber;
+
+  //   try {
+  //     // final authResponse = await _authRepository.signInWithPhone(
+  //     //   idToken!,
+  //     //   name!,
+  //     //   profilePicture!,
+  //     //   fcmToken,
+  //     // );
+
+  //     // final user = authResponse['user'];
+  //     // final tokens = authResponse['tokens'];
+
+  //     // emit(
+  //     //   AuthState.authenticated(
+  //     //     UserModel.fromJson(user),
+  //     //     tokens['access_token'],
+  //     //   ),
+  //     // );
+
+  //     // logger.d(
+  //     //   'user info: id: ${user['id']} name: ${user['name']} profilePicture ${user['profilePicture']} email: ${user['email']}',
+  //     // );
+
+  //     emit(
+  //       AuthState.authenticated(
+  //         UserModel(
+  //           id: user['id'],
+  //           name: user['name'],
+  //           phoneNumber: user['phoneNumber'],
+  //           email: user['email'],
+  //           // coordinates: user['location']['coordinates'],
+  //         ),
+  //         tokens['accessToken'],
+  //       ),
+  //     );
+  //   } catch (e) {
+  //     logger.e('Error in _handleAuthentication : $e');
+  //     emit(AuthState.error(e.toString()));
+  //   }
+  // }
 
   FutureOr<void> _authCheckRequestedEvent(
     AuthCheckRequestedEvent event,
@@ -175,7 +282,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       final accessToken = await SecureStorage.getAccessToken();
       if (accessToken == null) {
-        await _handleAuthentication(user, emit, fcmToken);
+        await _handleAuthentication(
+          user,
+          emit,
+          fcmToken,
+          user.displayName!,
+          user.email!,
+          user.phoneNumber!,
+        );
         return;
       }
       final userData = await _authRepository.getUserData(true);
@@ -189,6 +303,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
             id: userData['_id'],
             email: userData['email'],
             name: userData['name'],
+            phoneNumber: userData['phoneNumber'],
             currentLocker: userData['currentLocker'],
             profilePicture: userData['profilePicture'],
             coordinates: userData['location']['coordinates'],

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:mlock_flutter/core/app/main_wrapper.dart';
 import 'package:mlock_flutter/features/auth/bloc/auth_bloc.dart';
+import 'package:mlock_flutter/features/auth/bloc/verify_phone.dart';
+import 'package:mlock_flutter/features/auth/pages/verify_otp.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -175,203 +177,329 @@ class _LoginPageState extends State<LoginPage> {
     AuthState state,
     bool isSmallScreen,
   ) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.0, end: 1.0),
-      duration: const Duration(milliseconds: 1200),
-      builder: (context, value, child) {
-        return Opacity(
-          opacity: value,
-          child: Transform.translate(
-            offset: Offset(0, 30 * (1 - value)),
-            child: child,
-          ),
-        );
+    final _formKey = GlobalKey<FormState>();
+    final _nameController = TextEditingController();
+    final _emailController = TextEditingController();
+    final _phoneNumberController = TextEditingController();
+
+    return BlocListener<AuthBloc, AuthState>(
+      listener: (context, state) {
+        if (state.status == AuthStatus.otpSent) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder:
+                  (_) => OtpPage(
+                    verificationId: state.verificationId!,
+                    name: _nameController.text.trim(),
+                    email: _emailController.text.trim(),
+                    phoneNumber: _phoneNumberController.text.trim(),
+                  ),
+            ),
+          );
+        }
       },
-      child: Container(
-        width: double.infinity,
-        constraints: BoxConstraints(maxWidth: isSmallScreen ? 400 : 500),
-        padding: EdgeInsets.all(isSmallScreen ? 24 : 40),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withAlpha(18),
-              blurRadius: 40,
-              spreadRadius: 0,
-              offset: const Offset(0, 10),
+
+      child: TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0.0, end: 1.0),
+        duration: const Duration(milliseconds: 1200),
+        builder: (context, value, child) {
+          return Opacity(
+            opacity: value,
+            child: Transform.translate(
+              offset: Offset(0, 30 * (1 - value)),
+              child: child,
             ),
-            BoxShadow(
-              color: accentColor.withAlpha(13),
-              blurRadius: 60,
-              spreadRadius: 10,
-              offset: const Offset(0, 15),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: accentColor.withAlpha(26),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(Icons.lock_outline, color: accentColor, size: 22),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Welcome',
-                        style: TextStyle(
-                          fontSize: isSmallScreen ? 22 : 26,
-                          fontWeight: FontWeight.bold,
-                          color: theme.colorScheme.onSurface,
-                        ),
-                      ),
-                      Text(
-                        'Sign in to access your secure lockers',
-                        style: TextStyle(
-                          fontSize: isSmallScreen ? 13 : 15,
-                          color: theme.colorScheme.onSurface.withAlpha(153),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: isSmallScreen ? 30 : 40),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surface.withAlpha(179),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: theme.colorScheme.onSurface.withAlpha(20),
-                  width: 1,
-                ),
+          );
+        },
+        child: Container(
+          width: double.infinity,
+          constraints: BoxConstraints(maxWidth: isSmallScreen ? 400 : 500),
+          padding: EdgeInsets.all(isSmallScreen ? 24 : 40),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withAlpha(18),
+                blurRadius: 40,
+                spreadRadius: 0,
+                offset: const Offset(0, 10),
               ),
-              child: Row(
+              BoxShadow(
+                color: accentColor.withAlpha(13),
+                blurRadius: 60,
+                spreadRadius: 10,
+                offset: const Offset(0, 15),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(8),
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.surface,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withAlpha(13),
-                          blurRadius: 10,
-                          spreadRadius: 0,
+                      color: accentColor.withAlpha(26),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.lock_outline,
+                      color: accentColor,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Welcome',
+                          style: TextStyle(
+                            fontSize: isSmallScreen ? 22 : 26,
+                            fontWeight: FontWeight.bold,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                        ),
+                        Text(
+                          'Sign in to access your secure lockers',
+                          style: TextStyle(
+                            fontSize: isSmallScreen ? 13 : 15,
+                            color: theme.colorScheme.onSurface.withAlpha(153),
+                          ),
                         ),
                       ],
                     ),
-                    child: Icon(
-                      Icons.info_outline,
-                      color: theme.colorScheme.secondary,
-                      size: 20,
-                    ),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Text(
-                      'Your data is secured with end-to-end encryption',
-                      style: TextStyle(
-                        fontSize: isSmallScreen ? 13 : 14,
-                        color: theme.colorScheme.onSurface.withAlpha(179),
+                ],
+              ),
+              SizedBox(height: isSmallScreen ? 30 : 40),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surface.withAlpha(179),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: theme.colorScheme.onSurface.withAlpha(20),
+                    width: 1,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.surface,
+                        borderRadius: BorderRadius.circular(10),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withAlpha(13),
+                            blurRadius: 10,
+                            spreadRadius: 0,
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        Icons.info_outline,
+                        color: theme.colorScheme.secondary,
+                        size: 20,
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Text(
+                        'Your data is secured with end-to-end encryption',
+                        style: TextStyle(
+                          fontSize: isSmallScreen ? 13 : 14,
+                          color: theme.colorScheme.onSurface.withAlpha(179),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            SizedBox(height: isSmallScreen ? 30 : 40),
-            ElevatedButton(
-              onPressed:
-                  state.status == AuthStatus.loading
-                      ? null
-                      : () {
-                        context.read<AuthBloc>().add(
-                          GoogleSignInRequestedEvent(),
-                        );
+              SizedBox(height: isSmallScreen ? 30 : 40),
+              Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    TextFormField(
+                      controller: _nameController,
+                      decoration: InputDecoration(
+                        labelText: "Name",
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        prefixIcon: Icon(Icons.person_2_outlined),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return "Please enter your name";
+                        } else if (RegExp(r'[0-9]').hasMatch(value)) {
+                          return "Name must not contain any numbers";
+                        }
+                        return null;
                       },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.black87,
-                padding: EdgeInsets.symmetric(
-                  horizontal: 30,
-                  vertical: isSmallScreen ? 16 : 20,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                elevation: 2,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Google icon (replace with proper asset in production)
-                  SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: Image.asset(
-                      'assets/icons/google.png',
-                      fit: BoxFit.cover,
                     ),
-                    // If you don't have the asset, you can use this temporary solution
-                    // child: Container(
-                    //   decoration: const BoxDecoration(
-                    //     color: Colors.white,
-                    //     shape: BoxShape.circle,
-                    //   ),
-                    //   child: Center(
-                    //     child: Text(
-                    //       "G",
-                    //       style: TextStyle(
-                    //         color: Colors.red,
-                    //         fontSize: 16,
-                    //         fontWeight: FontWeight.bold,
-                    //       ),
-                    //     ),
-                    //   ),
-                    // ),
-                  ),
-                  const SizedBox(width: 12),
-                  const Text(
-                    'Sign in with Google',
+                    SizedBox(height: 7),
+                    TextFormField(
+                      controller: _emailController,
+                      decoration: InputDecoration(
+                        labelText: "Email",
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        prefixIcon: Icon(Icons.mail_outline_outlined),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return "Please enter your name";
+                        } else if (!value.contains("@")) {
+                          return "Enter a valid email";
+                        }
+                        return null;
+                      },
+                    ),
+                    SizedBox(height: 7),
+                    TextFormField(
+                      controller: _phoneNumberController,
+                      decoration: InputDecoration(
+                        labelText: "Phone Number",
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        prefixIcon: Icon(Icons.phone),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return "Please enter your phone number";
+                        }
+                        if (value.length != 10) {
+                          return "Phone number must be 10 digits";
+                        }
+                        if (!RegExp(r'^[0-9]+$').hasMatch(value)) {
+                          return "Phone number must contain only digits";
+                        }
+                        return null;
+                      },
+                    ),
+
+                    SizedBox(height: 7),
+                    ElevatedButton(
+                      onPressed: () {
+                        if (_formKey.currentState!.validate()) {
+                          final name = _nameController.text.trim();
+                          final email = _emailController.text.trim();
+                          final phoneNumber =
+                              _phoneNumberController.text.trim();
+
+                          context.read<AuthBloc>().add(
+                            PhoneNumberSubmittedEvent(name, email, phoneNumber),
+                          );
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: theme.colorScheme.primary,
+                        foregroundColor: theme.colorScheme.secondary,
+                        padding: EdgeInsets.all(5),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                        elevation: 2,
+                      ),
+                      child: Text(
+                        "Verify",
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // ElevatedButton(
+              //   onPressed:
+              //       state.status == AuthStatus.loading
+              //           ? null
+              //           : () {
+              //             context.read<AuthBloc>().add(
+              //               GoogleSignInRequestedEvent(),
+              //             );
+              //           },
+              //   style: ElevatedButton.styleFrom(
+              //     backgroundColor: Colors.white,
+              //     foregroundColor: Colors.black87,
+              //     padding: EdgeInsets.symmetric(
+              //       horizontal: 30,
+              //       vertical: isSmallScreen ? 16 : 20,
+              //     ),
+              //     shape: RoundedRectangleBorder(
+              //       borderRadius: BorderRadius.circular(14),
+              //     ),
+              //     elevation: 2,
+              //   ),
+              //   child: Row(
+              //     mainAxisAlignment: MainAxisAlignment.center,
+              //     children: [
+              //       // Google icon (replace with proper asset in production)
+              //       SizedBox(
+              //         width: 24,
+              //         height: 24,
+              //         child: Image.asset(
+              //           'assets/icons/google.png',
+              //           fit: BoxFit.cover,
+              //         ),
+              //         // If you don't have the asset, you can use this temporary solution
+              //         // child: Container(
+              //         //   decoration: const BoxDecoration(
+              //         //     color: Colors.white,
+              //         //     shape: BoxShape.circle,
+              //         //   ),
+              //         //   child: Center(
+              //         //     child: Text(
+              //         //       "G",
+              //         //       style: TextStyle(
+              //         //         color: Colors.red,
+              //         //         fontSize: 16,
+              //         //         fontWeight: FontWeight.bold,
+              //         //       ),
+              //         //     ),
+              //         //   ),
+              //         // ),
+              //       ),
+              //       const SizedBox(width: 12),
+              //       const Text(
+              //         'Sign in with Google',
+              //         style: TextStyle(
+              //           fontSize: 16,
+              //           fontWeight: FontWeight.w500,
+              //           color: Colors.black87,
+              //         ),
+              //       ),
+              //     ],
+              //   ),
+              // ),
+              SizedBox(height: isSmallScreen ? 20 : 30),
+              Center(
+                child: TextButton(
+                  onPressed: () {
+                    // You can implement a help or info feature later
+                  },
+                  child: Text(
+                    'Need help?',
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black87,
+                      color: theme.colorScheme.onSurface.withAlpha(153),
+                      fontSize: 14,
                     ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: isSmallScreen ? 20 : 30),
-            Center(
-              child: TextButton(
-                onPressed: () {
-                  // You can implement a help or info feature later
-                },
-                child: Text(
-                  'Need help?',
-                  style: TextStyle(
-                    color: theme.colorScheme.onSurface.withAlpha(153),
-                    fontSize: 14,
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

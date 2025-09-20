@@ -1,16 +1,25 @@
 part of 'auth_bloc.dart';
 
-enum AuthStatus { initial, loading, authenticated, error, unauthenticated }
+enum AuthStatus {
+  initial,
+  loading,
+  otpSent,
+  authenticated,
+  error,
+  unauthenticated,
+}
 
 @immutable
 class AuthState {
   final AuthStatus status;
+  final String? verificationId;
   final UserModel? user;
   final String? error;
   final String? accessToken;
 
   const AuthState({
     required this.status,
+    this.verificationId,
     this.user,
     this.error,
     this.accessToken,
@@ -24,6 +33,9 @@ class AuthState {
         user: user,
         accessToken: accessToken,
       );
+  factory AuthState.otpSent(String verificationId) =>
+      AuthState(status: AuthStatus.otpSent, verificationId: verificationId);
+
   factory AuthState.error(String error) =>
       AuthState(status: AuthStatus.error, error: error);
   factory AuthState.unauthenticated() =>

@@ -17,7 +17,7 @@ T _$identity<T>(T value) => value;
 mixin _$UserModel {
 
 @JsonKey(name: '_id') String get id;// Map '_id' from JSON to 'id'
- String get name; String get email; String? get profilePicture; String? get currentLocker; List<dynamic>? get coordinates; List<String> get favourite; List<String> get history; DateTime? get createdAt; DateTime? get updatedAt;
+ String? get name; String? get email; String get phoneNumber; String? get profilePicture; String? get currentLocker; List<dynamic>? get coordinates; List<String> get favourite; List<String> get history; DateTime? get createdAt; DateTime? get updatedAt;
 /// Create a copy of UserModel
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,16 +30,16 @@ $UserModelCopyWith<UserModel> get copyWith => _$UserModelCopyWithImpl<UserModel>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.email, email) || other.email == email)&&(identical(other.profilePicture, profilePicture) || other.profilePicture == profilePicture)&&(identical(other.currentLocker, currentLocker) || other.currentLocker == currentLocker)&&const DeepCollectionEquality().equals(other.coordinates, coordinates)&&const DeepCollectionEquality().equals(other.favourite, favourite)&&const DeepCollectionEquality().equals(other.history, history)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.email, email) || other.email == email)&&(identical(other.phoneNumber, phoneNumber) || other.phoneNumber == phoneNumber)&&(identical(other.profilePicture, profilePicture) || other.profilePicture == profilePicture)&&(identical(other.currentLocker, currentLocker) || other.currentLocker == currentLocker)&&const DeepCollectionEquality().equals(other.coordinates, coordinates)&&const DeepCollectionEquality().equals(other.favourite, favourite)&&const DeepCollectionEquality().equals(other.history, history)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,email,profilePicture,currentLocker,const DeepCollectionEquality().hash(coordinates),const DeepCollectionEquality().hash(favourite),const DeepCollectionEquality().hash(history),createdAt,updatedAt);
+int get hashCode => Object.hash(runtimeType,id,name,email,phoneNumber,profilePicture,currentLocker,const DeepCollectionEquality().hash(coordinates),const DeepCollectionEquality().hash(favourite),const DeepCollectionEquality().hash(history),createdAt,updatedAt);
 
 @override
 String toString() {
-  return 'UserModel(id: $id, name: $name, email: $email, profilePicture: $profilePicture, currentLocker: $currentLocker, coordinates: $coordinates, favourite: $favourite, history: $history, createdAt: $createdAt, updatedAt: $updatedAt)';
+  return 'UserModel(id: $id, name: $name, email: $email, phoneNumber: $phoneNumber, profilePicture: $profilePicture, currentLocker: $currentLocker, coordinates: $coordinates, favourite: $favourite, history: $history, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -50,7 +50,7 @@ abstract mixin class $UserModelCopyWith<$Res>  {
   factory $UserModelCopyWith(UserModel value, $Res Function(UserModel) _then) = _$UserModelCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: '_id') String id, String name, String email, String? profilePicture, String? currentLocker, List<dynamic>? coordinates, List<String> favourite, List<String> history, DateTime? createdAt, DateTime? updatedAt
+@JsonKey(name: '_id') String id, String? name, String? email, String phoneNumber, String? profilePicture, String? currentLocker, List<dynamic>? coordinates, List<String> favourite, List<String> history, DateTime? createdAt, DateTime? updatedAt
 });
 
 
@@ -67,11 +67,12 @@ class _$UserModelCopyWithImpl<$Res>
 
 /// Create a copy of UserModel
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? email = null,Object? profilePicture = freezed,Object? currentLocker = freezed,Object? coordinates = freezed,Object? favourite = null,Object? history = null,Object? createdAt = freezed,Object? updatedAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = freezed,Object? email = freezed,Object? phoneNumber = null,Object? profilePicture = freezed,Object? currentLocker = freezed,Object? coordinates = freezed,Object? favourite = null,Object? history = null,Object? createdAt = freezed,Object? updatedAt = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String?,phoneNumber: null == phoneNumber ? _self.phoneNumber : phoneNumber // ignore: cast_nullable_to_non_nullable
 as String,profilePicture: freezed == profilePicture ? _self.profilePicture : profilePicture // ignore: cast_nullable_to_non_nullable
 as String?,currentLocker: freezed == currentLocker ? _self.currentLocker : currentLocker // ignore: cast_nullable_to_non_nullable
 as String?,coordinates: freezed == coordinates ? _self.coordinates : coordinates // ignore: cast_nullable_to_non_nullable
@@ -90,13 +91,14 @@ as DateTime?,
 @JsonSerializable()
 
 class _UserModel implements UserModel {
-  const _UserModel({@JsonKey(name: '_id') required this.id, required this.name, required this.email, this.profilePicture, this.currentLocker, final  List<dynamic>? coordinates, final  List<String> favourite = const [], final  List<String> history = const [], this.createdAt, this.updatedAt}): _coordinates = coordinates,_favourite = favourite,_history = history;
+  const _UserModel({@JsonKey(name: '_id') required this.id, this.name, this.email, required this.phoneNumber, this.profilePicture, this.currentLocker, final  List<dynamic>? coordinates, final  List<String> favourite = const [], final  List<String> history = const [], this.createdAt, this.updatedAt}): _coordinates = coordinates,_favourite = favourite,_history = history;
   factory _UserModel.fromJson(Map<String, dynamic> json) => _$UserModelFromJson(json);
 
 @override@JsonKey(name: '_id') final  String id;
 // Map '_id' from JSON to 'id'
-@override final  String name;
-@override final  String email;
+@override final  String? name;
+@override final  String? email;
+@override final  String phoneNumber;
 @override final  String? profilePicture;
 @override final  String? currentLocker;
  final  List<dynamic>? _coordinates;
@@ -138,16 +140,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.email, email) || other.email == email)&&(identical(other.profilePicture, profilePicture) || other.profilePicture == profilePicture)&&(identical(other.currentLocker, currentLocker) || other.currentLocker == currentLocker)&&const DeepCollectionEquality().equals(other._coordinates, _coordinates)&&const DeepCollectionEquality().equals(other._favourite, _favourite)&&const DeepCollectionEquality().equals(other._history, _history)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.email, email) || other.email == email)&&(identical(other.phoneNumber, phoneNumber) || other.phoneNumber == phoneNumber)&&(identical(other.profilePicture, profilePicture) || other.profilePicture == profilePicture)&&(identical(other.currentLocker, currentLocker) || other.currentLocker == currentLocker)&&const DeepCollectionEquality().equals(other._coordinates, _coordinates)&&const DeepCollectionEquality().equals(other._favourite, _favourite)&&const DeepCollectionEquality().equals(other._history, _history)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,email,profilePicture,currentLocker,const DeepCollectionEquality().hash(_coordinates),const DeepCollectionEquality().hash(_favourite),const DeepCollectionEquality().hash(_history),createdAt,updatedAt);
+int get hashCode => Object.hash(runtimeType,id,name,email,phoneNumber,profilePicture,currentLocker,const DeepCollectionEquality().hash(_coordinates),const DeepCollectionEquality().hash(_favourite),const DeepCollectionEquality().hash(_history),createdAt,updatedAt);
 
 @override
 String toString() {
-  return 'UserModel(id: $id, name: $name, email: $email, profilePicture: $profilePicture, currentLocker: $currentLocker, coordinates: $coordinates, favourite: $favourite, history: $history, createdAt: $createdAt, updatedAt: $updatedAt)';
+  return 'UserModel(id: $id, name: $name, email: $email, phoneNumber: $phoneNumber, profilePicture: $profilePicture, currentLocker: $currentLocker, coordinates: $coordinates, favourite: $favourite, history: $history, createdAt: $createdAt, updatedAt: $updatedAt)';
 }
 
 
@@ -158,7 +160,7 @@ abstract mixin class _$UserModelCopyWith<$Res> implements $UserModelCopyWith<$Re
   factory _$UserModelCopyWith(_UserModel value, $Res Function(_UserModel) _then) = __$UserModelCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: '_id') String id, String name, String email, String? profilePicture, String? currentLocker, List<dynamic>? coordinates, List<String> favourite, List<String> history, DateTime? createdAt, DateTime? updatedAt
+@JsonKey(name: '_id') String id, String? name, String? email, String phoneNumber, String? profilePicture, String? currentLocker, List<dynamic>? coordinates, List<String> favourite, List<String> history, DateTime? createdAt, DateTime? updatedAt
 });
 
 
@@ -175,11 +177,12 @@ class __$UserModelCopyWithImpl<$Res>
 
 /// Create a copy of UserModel
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? email = null,Object? profilePicture = freezed,Object? currentLocker = freezed,Object? coordinates = freezed,Object? favourite = null,Object? history = null,Object? createdAt = freezed,Object? updatedAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = freezed,Object? email = freezed,Object? phoneNumber = null,Object? profilePicture = freezed,Object? currentLocker = freezed,Object? coordinates = freezed,Object? favourite = null,Object? history = null,Object? createdAt = freezed,Object? updatedAt = freezed,}) {
   return _then(_UserModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String,name: freezed == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String?,email: freezed == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
+as String?,phoneNumber: null == phoneNumber ? _self.phoneNumber : phoneNumber // ignore: cast_nullable_to_non_nullable
 as String,profilePicture: freezed == profilePicture ? _self.profilePicture : profilePicture // ignore: cast_nullable_to_non_nullable
 as String?,currentLocker: freezed == currentLocker ? _self.currentLocker : currentLocker // ignore: cast_nullable_to_non_nullable
 as String?,coordinates: freezed == coordinates ? _self._coordinates : coordinates // ignore: cast_nullable_to_non_nullable
